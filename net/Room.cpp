@@ -370,7 +370,7 @@ std::string Room::select(Role selected) {
 
 std::string Room::ready() {
     auto& room = *impl_;
-    if (room.phase != Phase::Lobby) return room.note("请等待队友连接后准备。");
+    if (room.phase != Phase::Lobby) return "请等待队友连接后准备。";
     if (room.prepared[localPlayer()] || room.readySent) return {};
     if (room.owner) { room.prepared[0] = true; room.publishLobby(); }
     else {

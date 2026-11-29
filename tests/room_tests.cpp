@@ -57,6 +57,8 @@ void rawRequests() {
     Room room;
     check(!room.join("invalid").empty() && room.failed(), "invalid IPv4 accepted");
     success(room.host());
+    const auto invitation = room.status();
+    check(!room.ready().empty() && room.status() == invitation, "early ready hid the room address");
     SOCKET client = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     check(client != INVALID_SOCKET, "raw socket");
     sockaddr_in address{};
