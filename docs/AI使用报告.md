@@ -1,6 +1,6 @@
 # AI 使用报告与台账
 
-关联 [Issue #1](https://github.com/CNnx686/tideglass-expedition/issues/1)。工具为 Codex。本轮源代码、程序化美术、测试、构建脚本和文档由 AI 按课程选题及用户选择生成，提交身份标为 Codex。人类的选题与仓库决定记录于相关对话，具体代码的人工复核与答辩演示由实际参加的成员补录。
+关联 [Issue #1](https://github.com/CNnx686/tideglass-expedition/issues/1)。Codex 按课程选题及用户选择生成源代码、程序化美术、测试、构建脚本和文档，提交身份标为 Codex。Antigravity 在独立会话中模拟非作者评审，Codex 转录意见并复测。人类的选题与仓库决定记录于相关对话，具体代码的人工复核与答辩演示由实际参加的成员补录。
 
 | 日期 | 用途与对应文件 | 核验方法 |
 | --- | --- | --- |
@@ -13,6 +13,7 @@
 | 2026-11-29 | 在 `tests/room_tests.cpp` 补充遗物排序回归断言，并让双端摘要纳入装备槽顺序 | 旧摘要触发新断言。修正后双进程终局一致，Windows/MSVC Release 定向测试 1/1、完整 CTest 2/2 通过。 |
 | 2026-11-29 | 通过已解压的 Windows 游戏窗口验证能量不足，并在开发文档与 Goal 任务表登记实机截图 | 观察点击前后手牌、能量、敌人生命与「能量不足」提示，再比较两张原始客户区截图。 |
 | 2026-11-29 | 在 CMake 安装规则中随文档分发截图，更新课程交付材料 | 先在空目录复现图片缺失，再核对 ZIP 内文档和图片，确认解压后的图形窗口正常启动、关闭。 |
+| 2026-11-29 | Antigravity 静态审阅 `192f1c0` 的遗物顺序校验和 PNG 安装规则，Codex 回传实测，Antigravity 复核 | Windows/MSVC 原始双进程退出 0，仅在临时客机交换遗物槽后房主退出 1，还原后 `lan_pair` 通过。空目录安装和解压 ZIP 后均核对了两张图的 SHA-256。Antigravity 确认本轮两项无待处理问题。[初审](https://github.com/CNnx686/tideglass-expedition/pull/2#issuecomment-7252535416) · [复核](https://github.com/CNnx686/tideglass-expedition/pull/2#issuecomment-7252572879) |
 
 ## 相关对话记录（公开摘录）
 
