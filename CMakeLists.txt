@@ -1,6 +1,20 @@
 cmake_minimum_required(VERSION 3.24)
 project(Tideglass LANGUAGES C CXX)
 
+# On Windows the console and system code pages can differ. Read the exact
+# prefix MSVC sends to Ninja so a header edit always recompiles its callers.
+if(MSVC AND CMAKE_GENERATOR MATCHES "Ninja")
+    set(probe_dir "${CMAKE_BINARY_DIR}/CMakeFiles")
+    file(CONFIGURE OUTPUT "${probe_dir}/tideglass_probe.h" CONTENT "// probe")
+    file(CONFIGURE OUTPUT "${probe_dir}/tideglass_probe.cpp" CONTENT "#include \"tideglass_probe.h\"")
+    execute_process(COMMAND "${CMAKE_CXX_COMPILER}" /nologo /Zs /showIncludes
+        "${probe_dir}/tideglass_probe.cpp" OUTPUT_VARIABLE includes ENCODING NONE
+        COMMAND_ERROR_IS_FATAL ANY)
+    if(includes MATCHES "[\r\n]([^\r\n]+) [A-Za-z]:[^\r\n]*tideglass_probe[.]h")
+        set(CMAKE_CL_SHOWINCLUDES_PREFIX "${CMAKE_MATCH_1}")
+    endif()
+endif()
+
 option(TIDEGLASS_BUILD_GAME "Build the Cocos2d-x Windows desktop game" ON)
 include(CTest)
 
