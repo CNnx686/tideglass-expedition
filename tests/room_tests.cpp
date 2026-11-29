@@ -9,6 +9,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <thread>
+#include <utility>
 
 namespace {
 using namespace tide;
@@ -22,7 +23,7 @@ void success(const std::string& result) { check(result.empty(), result); }
 
 void pauseTick() { std::this_thread::sleep_for(std::chrono::milliseconds(1)); }
 
-// Compare both ordered decks, every hand/energy and the event order in both processes.
+// Preserve relic slots, card order and event order when comparing the two peers.
 unsigned int fingerprint(const State& s) {
     std::ostringstream out;
     out << static_cast<int>(s.foe) << ' ' << s.enemyHp << ' ' << s.enemyMaxHp << ' '
@@ -31,6 +32,7 @@ unsigned int fingerprint(const State& s) {
     for (const auto& p : s.players) {
         out << '|' << static_cast<int>(p.role) << ',' << p.hp << ',' << p.maxHp << ','
             << p.shield << ',' << p.energy;
+        for (Relic relic : p.relics) out << '#' << static_cast<int>(relic);
         for (const auto* pile : {&p.hand, &p.draw, &p.discard}) {
             out << '/';
             for (const auto& c : *pile) out << c.uid << ':' << static_cast<int>(c.kind) << ',';
@@ -40,6 +42,17 @@ unsigned int fingerprint(const State& s) {
     unsigned int hash = 2166136261u;
     for (unsigned char c : out.str()) hash = (hash ^ c) * 16777619u;
     return hash;
+}
+
+void checkRelicSlotOrder() {
+    const Combat battle({Role::Keeper, Role::Distiller}, Foe::Beacon, 42);
+    const auto initial = fingerprint(battle.state());
+    State copy = battle.state();
+    check(fingerprint(copy) == initial, "identical battle states must have the same digest");
+    auto& guestRelics = copy.players.at(1).relics;
+    check(guestRelics.at(0) != guestRelics.at(1), "scenario requires two different relics");
+    std::swap(guestRelics[0], guestRelics[1]);
+    check(fingerprint(copy) != initial, "state digest missed a change in guest relic slot order");
 }
 
 template<class Condition>
@@ -177,6 +190,7 @@ int main(int argc, char** argv) {
             success(room.join("127.0.0.1"));
             return static_cast<int>(finishBattle(room));
         }
+        checkRelicSlotOrder();
         rawRequests();
         Room room;
         success(room.host());
