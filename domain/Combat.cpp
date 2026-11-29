@@ -18,7 +18,26 @@ int absorb(int damage, int& shield, int& hp) {
     return blocked;
 }
 
+enum class RelicEffect { Shield, ExtraPoison };
+struct RelicRule {
+    const char* name;
+    RelicTiming timing;
+    RelicEffect effect;
+    int amount;
+};
+
+RelicRule ruleFor(Relic relic) {
+    switch (relic) {
+    case Relic::LaunchPlate: return {"启航甲片", RelicTiming::BattleStart, RelicEffect::Shield, 3};
+    case Relic::SaltPrism: return {"盐晶棱镜", RelicTiming::CardPlayed, RelicEffect::ExtraPoison, 1};
+    case Relic::MooringClasp: return {"归港扣", RelicTiming::TurnEnd, RelicEffect::Shield, 2};
+    }
+    throw std::invalid_argument("未知遗物");
+}
+
 }  // namespace
+
+const char* relicName(Relic relic) { return ruleFor(relic).name; }
 
 CardInfo cardInfo(CardKind kind) {
     switch (kind) {
@@ -62,7 +81,7 @@ Combat::Combat(std::vector<Role> roles, Foe foe, std::uint32_t seed,
         p.role = role;
         p.maxHp = role == Role::Keeper ? 32 : 28;
         p.hp = p.maxHp;
-        p.shield = 3;
+        p.relics = {Relic::LaunchPlate, Relic::SaltPrism, Relic::MooringClasp};
         const auto& deck = role == Role::Keeper ? keeperDeck : distillerDeck;
         for (CardKind kind : deck) p.draw.push_back({nextUid++, kind});
         for (CardKind kind : bonus) {
@@ -70,11 +89,33 @@ Combat::Combat(std::vector<Role> roles, Foe foe, std::uint32_t seed,
             p.draw.push_back({nextUid++, kind});
         }
         std::shuffle(p.draw.begin(), p.draw.end(), random_);
-        state_.log.push_back(sailor(static_cast<int>(state_.players.size())) + " · 启航甲片 +3 盾");
-        supply(p);
         state_.players.push_back(std::move(p));
+        triggerRelics(static_cast<int>(state_.players.size()) - 1, RelicTiming::BattleStart);
+        supply(state_.players.back());
     }
     lockIntent();
+}
+
+void Combat::triggerRelics(int actor, RelicTiming timing, bool appliedPoison) {
+    Player& p = state_.players[actor];
+    // Equipment order breaks ties between relics listening to the same event.
+    for (Relic relic : p.relics) {
+        const auto rule = ruleFor(relic);
+        if (rule.timing != timing) continue;
+        const std::string prefix = sailor(actor) + " · " + rule.name;
+        switch (rule.effect) {
+        case RelicEffect::Shield:
+            p.shield += rule.amount;
+            state_.log.push_back(prefix + " +" + std::to_string(rule.amount) + " 盾");
+            break;
+        case RelicEffect::ExtraPoison:
+            if (appliedPoison) {
+                state_.poison += rule.amount;
+                state_.log.push_back(prefix + "：施毒再加 " + std::to_string(rule.amount) + " 层");
+            }
+            break;
+        }
+    }
 }
 
 void Combat::supply(Player& player) {
@@ -157,6 +198,7 @@ std::string Combat::play(int actor, int uid, int target) {
     p.hand.erase(it);
     p.discard.push_back(card);
     state_.log.push_back(sailor(actor) + " · " + info.name + "（-" + std::to_string(info.cost) + " 能量）");
+    bool appliedPoison = false;
     switch (card.kind) {
     case CardKind::Lance: hitEnemy(6); break;
     case CardKind::Harpoon: hitEnemy(16); break;
@@ -180,11 +222,11 @@ std::string Combat::play(int actor, int uid, int target) {
         const int gained = card.kind == CardKind::Spore ? 3 : 5;
         state_.poison += gained;
         state_.log.push_back("施加 " + std::to_string(gained) + " 层中毒");
-        ++state_.poison;
-        state_.log.push_back("盐晶棱镜：施毒再加 1 层");
+        appliedPoison = true;
         break;
     }
     }
+    triggerRelics(actor, RelicTiming::CardPlayed, appliedPoison);
     checkVictory();
     return {};
 }
@@ -196,8 +238,8 @@ std::string Combat::end(int actor) {
     p.discard.insert(p.discard.end(), p.hand.begin(), p.hand.end());
     p.hand.clear();
     p.energy = 0;
-    p.shield += 2;
-    state_.log.push_back(sailor(actor) + " 结束行动 · 归港扣 +2 盾");
+    state_.log.push_back(sailor(actor) + " 结束行动");
+    triggerRelics(actor, RelicTiming::TurnEnd);
     for (int next = actor + 1; next < static_cast<int>(state_.players.size()); ++next) {
         if (state_.players[next].hp > 0) {
             state_.active = next;

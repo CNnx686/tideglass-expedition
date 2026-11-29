@@ -12,6 +12,11 @@ enum class Foe { Skiff, Crab, Beacon };
 enum class Outcome { Playing, Won, Lost };
 enum class CardKind { Lance, Plate, Spore, Crush, Distill, Harpoon, Breakwater, Brine };
 
+enum class Relic { LaunchPlate, SaltPrism, MooringClasp };
+enum class RelicTiming { BattleStart, CardPlayed, TurnEnd };
+
+const char* relicName(Relic relic);
+
 struct Card {
     int uid;
     CardKind kind;
@@ -29,6 +34,7 @@ struct Player {
     Role role;
     int hp, maxHp, shield, energy;
     std::vector<Card> hand, draw, discard;
+    std::vector<Relic> relics;
 };
 
 struct State {
@@ -54,6 +60,7 @@ private:
     int intentAttack_ = 0;
     int intentShield_ = 0;
     void supply(Player& player);
+    void triggerRelics(int actor, RelicTiming timing, bool appliedPoison = false);
     void lockIntent();
     void enemyPhase();
     void hitEnemy(int damage);

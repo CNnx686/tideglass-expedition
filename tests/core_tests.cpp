@@ -35,6 +35,7 @@ std::string snapshot(const Combat& game) {
     for (const Player& p : s.players) {
         out << '/' << static_cast<int>(p.role) << ',' << p.hp << ',' << p.maxHp << ','
             << p.shield << ',' << p.energy;
+        for (Relic relic : p.relics) out << '#' << static_cast<int>(relic);
         for (auto pile : {&p.hand, &p.draw, &p.discard}) {
             out << '|';
             for (Card card : *pile) out << card.uid << ':' << static_cast<int>(card.kind) << ',';
@@ -70,6 +71,11 @@ Combat scenario(Role role, Foe foe, std::vector<CardKind> bonus, Predicate ready
 void invalidCommandsAndShuffle() {
     Combat game({Role::Keeper, Role::Distiller}, Foe::Beacon, 612);
     const auto& s = game.state();
+    const std::vector<Relic> loadout{Relic::LaunchPlate, Relic::SaltPrism, Relic::MooringClasp};
+    for (const Player& p : s.players)
+        require(p.relics == loadout, "expected all three relics in fixed slot order");
+    require(s.log[0].find(relicName(loadout.front())) != std::string::npos &&
+            s.log[1].find(relicName(loadout.front())) != std::string::npos, "start relic missing on either sailor");
     auto previous = snapshot(game);
     require(!game.end(1).empty() && !game.end(-1).empty(), "invalid actor accepted");
     require(!game.play(0, s.players[1].hand[0].uid, -1).empty(), "foreign card accepted");
@@ -86,6 +92,9 @@ void invalidCommandsAndShuffle() {
     require(!game.play(0, c.uid, cardInfo(c.kind).enemyTarget ? -1 : 0).empty(), "overspend accepted");
     require(snapshot(game) == previous, "energy refusal mutated state");
     require(game.end(0).empty() && s.active == 1 && s.round == 1, "end prematurely ran enemy stage");
+    require(s.log[s.log.size()-2].find("结束行动") != std::string::npos &&
+            s.log.back().find(relicName(Relic::MooringClasp)) != std::string::npos,
+            "end-turn relic failed to follow base effect before next sailor");
     require(s.players[0].hand.empty() && s.players[0].discard.size() == 5, "end failed to discard hand");
     require(game.end(1).empty() && s.round == 2 && s.active == 0, "next round not supplied");
     const auto& p = s.players[0];
