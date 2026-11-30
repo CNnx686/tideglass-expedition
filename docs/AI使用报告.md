@@ -14,6 +14,7 @@
 | 2026-11-29 | 通过已解压的 Windows 游戏窗口验证能量不足，并在开发文档与 Goal 任务表登记实机截图 | 观察点击前后手牌、能量、敌人生命与「能量不足」提示，再比较两张原始客户区截图。 |
 | 2026-11-29 | 在 CMake 安装规则中随文档分发截图，更新课程交付材料 | 先在空目录复现图片缺失，再核对 ZIP 内文档和图片，确认解压后的图形窗口正常启动、关闭。 |
 | 2026-11-29 | Antigravity 静态审阅 `192f1c0` 的遗物顺序校验和 PNG 安装规则，Codex 回传实测，Antigravity 复核 | Windows/MSVC 原始双进程退出 0，仅在临时客机交换遗物槽后房主退出 1，还原后 `lan_pair` 通过。空目录安装和解压 ZIP 后均核对了两张图的 SHA-256。Antigravity 确认本轮两项无待处理问题。[初审](https://github.com/CNnx686/tideglass-expedition/pull/2#issuecomment-7252535416) · [复核](https://github.com/CNnx686/tideglass-expedition/pull/2#issuecomment-7252572879) |
+| 2026-11-30 | Codex 操作 Windows 房主，Antigravity 在独立对话中为 Wine 客机选择角色、逐轮出牌并决定查日志后回港。Codex 转达指令并登记演练。 | 核对两端 EXE 哈希、TCP 连接、82 条游戏日志、双方第 4 轮胜利及港口截图。当前记录由 AI 执行，人工复核待实际成员登记。[逐轮指令与双端原图](evidence/coop-20261130/README.md) |
 
 ## 相关对话记录（公开摘录）
 
