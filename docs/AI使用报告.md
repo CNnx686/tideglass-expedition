@@ -15,6 +15,7 @@
 | 2026-11-29 | 在 CMake 安装规则中随文档分发截图，更新课程交付材料 | 先在空目录复现图片缺失，再核对 ZIP 内文档和图片，确认解压后的图形窗口正常启动、关闭。 |
 | 2026-11-29 | Antigravity 静态审阅 `192f1c0` 的遗物顺序校验和 PNG 安装规则，Codex 回传实测，Antigravity 复核 | Windows/MSVC 原始双进程退出 0，仅在临时客机交换遗物槽后房主退出 1，还原后 `lan_pair` 通过。空目录安装和解压 ZIP 后均核对了两张图的 SHA-256。Antigravity 确认本轮两项无待处理问题。[初审](https://github.com/CNnx686/tideglass-expedition/pull/2#issuecomment-7252535416) · [复核](https://github.com/CNnx686/tideglass-expedition/pull/2#issuecomment-7252572879) |
 | 2026-11-30 | Codex 操作 Windows 房主，Antigravity 在独立对话中为 Wine 客机选择角色、逐轮出牌并决定查日志后回港。Codex 转达指令并登记演练。 | 核对两端 EXE 哈希、TCP 连接、82 条游戏日志、双方第 4 轮胜利及港口截图。当前记录由 AI 执行，人工复核待实际成员登记。[逐轮指令与双端原图](evidence/coop-20261130/README.md) |
+| 2026-11-30 | Antigravity 在与玩家对话分开的评审会话核对 `0b1a440..5c03aa3` 的截图与数值。Codex 按意见补注首轮开局敌血、提供原局回显并另跑短程复验。 | 两端哈希相同，两个系统的 TCP 端点互为反向。同一房主回港、再建房及退出均有命令输出。两张视角相反的准备室截图显示一致状态。Antigravity 完成模拟复核，真实组员的核验待登记。[初审](https://github.com/CNnx686/tideglass-expedition/pull/2#issuecomment-7276474125) · [复核](https://github.com/CNnx686/tideglass-expedition/pull/2#issuecomment-7276773325) · [证据](evidence/coop-20261130/网络复验.md) |
 
 ## 相关对话记录（公开摘录）
 
